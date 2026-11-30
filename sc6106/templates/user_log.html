@@ -3,17 +3,19 @@
 <script src="{{ url_for('static', filename='user-log.js') }}" defer></script>
 {% endblock %}
 {% block content %}
-<h1>User Log</h1>
-<p class="note">Recent activity from this browser. Sepolia transactions appear after confirmation.</p>
-<label for="activity-filter">Activity type</label>
-<select id="activity-filter">
-  <option value="all">All activity</option>
-  <option value="transfer">Transfer Money</option>
-  <option value="deposit">Store deposit</option>
-  <option value="withdrawal">Store withdrawal</option>
-  <option value="invoice">Invoice Tracker</option>
-</select>
-<p id="activity-summary" role="status"></p>
-<ol id="activity-list" class="activity-list" aria-label="Activity history"></ol>
+<h1>{{ title }}</h1>
+<p class="note">Site access sessions are stored in this browser. A session ends when you choose Exit or after 30 minutes between page visits.</p>
+{% if can_delete %}
+<div class="log-controls">
+  <label><input id="select-all-sessions" type="checkbox"> Select all</label>
+  <button id="delete-sessions" type="button" disabled>Delete Selected</button>
+</div>
+{% endif %}
+<p id="session-message" role="status" hidden></p>
+<p id="session-summary" role="status"></p>
+<ol id="session-list" class="session-list" aria-label="Session history"></ol>
+{% if not can_delete %}
+<a class="button secondary spaced-button" href="{{ url_for('delete_log') }}">Delete Log</a>
+{% endif %}
 <a class="button main-button" href="{{ url_for('main') }}">Main</a>
 {% endblock %}

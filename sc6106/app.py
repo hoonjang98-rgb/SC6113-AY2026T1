@@ -55,7 +55,11 @@ def create_app(test_config=None):
 
     @app.get('/user-log')
     def user_log():
-        return render_template('user_log.html', page='user-log', title='User Log')
+        return render_template('user_log.html', page='user-log', title='User Log', can_delete=False)
+
+    @app.get('/delete-log')
+    def delete_log():
+        return render_template('user_log.html', page='delete-log', title='Delete Log', can_delete=True)
 
     @app.get('/setup')
     def setup():

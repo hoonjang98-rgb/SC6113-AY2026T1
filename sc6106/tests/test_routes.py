@@ -6,7 +6,7 @@ class Routes(unittest.TestCase):
         self.client = create_app({'TESTING': True}).test_client()
 
     def test_pages_and_headers(self):
-        for route in ['/main', '/transferMoney', '/store', '/storeMoney', '/transactions', '/invoice', '/user-log', '/exit', '/setup']:
+        for route in ['/main', '/transferMoney', '/store', '/storeMoney', '/transactions', '/invoice', '/user-log', '/delete-log', '/exit', '/setup']:
             response = self.client.get(route)
             self.assertEqual(response.status_code, 200, route)
             self.assertIn("script-src 'self'", response.headers['Content-Security-Policy'])
@@ -15,7 +15,7 @@ class Routes(unittest.TestCase):
 
     def test_menu_and_blank_address(self):
         main = self.client.get('/main').text
-        labels = ['Transfer Money', 'Store Money', 'Invoice Tracker', 'User Log', 'Exit']
+        labels = ['Transfer Money', 'Store Money', 'Invoice Tracker', 'User Log', 'Delete Log', 'Exit']
         positions = [main.index(f'>{label}<') for label in labels]
         self.assertEqual(positions, sorted(positions))
         store = self.client.get('/store').text
