@@ -53,6 +53,10 @@ def create_app(test_config=None):
     def invoice():
         return render_template('invoice.html', page='invoice', title='Invoice Tracker')
 
+    @app.get('/user-log')
+    def user_log():
+        return render_template('user_log.html', page='user-log', title='User Log')
+
     @app.get('/setup')
     def setup():
         return render_template('setup.html', page='setup', title='Contract setup')

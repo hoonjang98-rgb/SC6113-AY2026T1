@@ -120,7 +120,8 @@
       const request = await contract.store.populateTransaction(beneficiary, {value:amount});
       await afford(context, request);
       if (!await confirm(context, 'Store Sepolia ETH', `From: ${context.address}\nBeneficiary: ${beneficiary}\nAmount: ${E.formatEther(amount)} Sepolia ETH\nContract: ${contract.target}\n\nOnly the beneficiary can withdraw this deposit. Check this address carefully.`)) return;
-      await waitConfirmed(await context.signer.sendTransaction({...request,chainId:C.CHAIN_ID}));
+      const receipt = await waitConfirmed(await context.signer.sendTransaction({...request,chainId:C.CHAIN_ID}));
+      window.SC6106Activity?.record('deposit', receipt.hash, E.formatEther(amount));
       $('amount').value = '';
     });
   });
@@ -131,7 +132,8 @@
       const context = await wallet(), request = {to,value};
       await afford(context, request);
       if (!await confirm(context, 'Transfer Sepolia ETH', `From: ${context.address}\nTo: ${to}\nAmount: ${E.formatEther(value)} Sepolia ETH\n\nThis sends ETH directly to the recipient.`)) return;
-      await waitConfirmed(await context.signer.sendTransaction({...request,chainId:C.CHAIN_ID}));
+      const receipt = await waitConfirmed(await context.signer.sendTransaction({...request,chainId:C.CHAIN_ID}));
+      window.SC6106Activity?.record('transfer', receipt.hash, E.formatEther(value));
       $('amount').value = '';
     });
   });
@@ -184,6 +186,7 @@
       await afford(context,request);
       if (!await confirm(context,'Withdraw Sepolia ETH',`To your wallet: ${owner}\nAmount: ${E.formatEther(amount)} Sepolia ETH\nContract: ${contract.target}`)) return;
       const receipt = await waitConfirmed(await context.signer.sendTransaction({...request,chainId:C.CHAIN_ID}));
+      window.SC6106Activity?.record('withdrawal', receipt.hash, E.formatEther(amount));
       $('withdraw-amount').value = '';
       try {await lookup();} catch { /* Preserve the confirmed receipt if read-only RPC is delayed. */ }
       status('Withdrawal confirmed. Use View transactions to refresh the latest balance.', 'success', receipt.hash);

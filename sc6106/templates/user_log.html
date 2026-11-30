@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='user-log.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<h1>User Log</h1>
+<p class="note">Recent activity from this browser. Sepolia transactions appear after confirmation.</p>
+<label for="activity-filter">Activity type</label>
+<select id="activity-filter">
+  <option value="all">All activity</option>
+  <option value="transfer">Transfer Money</option>
+  <option value="deposit">Store deposit</option>
+  <option value="withdrawal">Store withdrawal</option>
+  <option value="invoice">Invoice Tracker</option>
+</select>
+<p id="activity-summary" role="status"></p>
+<ol id="activity-list" class="activity-list" aria-label="Activity history"></ol>
+<a class="button main-button" href="{{ url_for('main') }}">Main</a>
+{% endblock %}

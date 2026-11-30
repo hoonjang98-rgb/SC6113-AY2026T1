@@ -30,10 +30,13 @@
   document.getElementById('pay-invoice').addEventListener('click', () => perform(() => {
     if (refresh()) return 'This invoice is already marked as paid.';
     localStorage.setItem(key, 'paid');
+    window.SC6106Activity?.record('invoice-paid');
     refresh();
   }));
   document.getElementById('reset-invoice').addEventListener('click', () => perform(() => {
+    const wasPaid = refresh();
     localStorage.removeItem(key);
+    if (wasPaid) window.SC6106Activity?.record('invoice-reset');
     refresh();
   }));
   document.getElementById('view-invoice').addEventListener('click', () => perform(() => {
