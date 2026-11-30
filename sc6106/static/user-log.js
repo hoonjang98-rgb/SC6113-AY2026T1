@@ -38,12 +38,12 @@
       const item = document.createElement('li');
       const details = document.createElement('div');
       const title = document.createElement('strong');
-      const started = new Date(row.startedAt).toLocaleString();
+      const started = new Date(row.startedAt).toLocaleString('en-US');
       title.textContent = `Started: ${started}`;
       details.append(title);
       const state = row.exited ? 'Exited' : Date.now() - row.lastSeen >= log.timeout ? 'Timed out' : 'Recent';
       for (const text of [
-        `Last visit: ${new Date(row.lastSeen).toLocaleString()} · ${state}`,
+        `Last visit: ${new Date(row.lastSeen).toLocaleString('en-US')} · ${state}`,
         `${row.visits} page ${row.visits === 1 ? 'visit' : 'visits'} · First: ${row.firstPage} · Last: ${row.lastPage}`,
       ]) {
         const line = document.createElement('span');

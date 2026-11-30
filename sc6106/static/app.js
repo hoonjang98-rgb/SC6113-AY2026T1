@@ -12,7 +12,7 @@
   // Handle a failed metadata request even on pages that do not need a contract.
   metadata.catch(() => {});
   async function checkResponse(response) {
-    if (!response.ok) throw Error('Contract configuration is unavailable. Please reload.');
+    if (!response.ok) throw new C.AppError('Contract configuration is unavailable. Please reload.');
     return response.json();
   }
   function status(message, kind = '', hash = null) {
@@ -44,17 +44,17 @@
     window.ethereum.on('chainChanged', walletChanged);
   }
   async function wallet() {
-    if (!window.ethereum?.request) throw Error('Open this site in a browser with MetaMask or another Ethereum wallet. Read-only history is available without a wallet.');
+    if (!window.ethereum?.request) throw new C.AppError('Open this site in a browser with MetaMask or another Ethereum wallet. Read-only history is available without a wallet.');
     status('Connect your wallet and select Ethereum Sepolia.');
     const accounts = await window.ethereum.request({method:'eth_requestAccounts'});
-    if (!accounts.length) throw Error('No wallet account is connected.');
+    if (!accounts.length) throw new C.AppError('No wallet account is connected.');
     C.assertChain(await window.ethereum.request({method:'eth_chainId'}));
     const provider = new E.BrowserProvider(window.ethereum, 'any');
     const signer = await provider.getSigner(accounts[0]);
     return {provider,signer,address:C.walletAddress(accounts[0]),revision};
   }
   async function unchanged(context) {
-    if (context.revision !== revision) throw Error('Wallet context changed. Please review and try again.');
+    if (context.revision !== revision) throw new C.AppError('Wallet context changed. Please review and try again.');
     C.assertChain(await window.ethereum.request({method:'eth_chainId'}));
     const accounts = await window.ethereum.request({method:'eth_accounts'});
     C.assertSameAccount(accounts[0], context.address);
@@ -66,7 +66,7 @@
   }
   async function vault(provider) {
     const [artifact, config] = await metadata;
-    if (config.chainId !== Number(C.CHAIN_ID) || !config.address) throw Error('The Store contract has not been deployed yet. Please complete contract setup first.');
+    if (config.chainId !== Number(C.CHAIN_ID) || !config.address) throw new C.AppError('The Store contract has not been deployed yet. Please complete contract setup first.');
     const address = C.walletAddress(config.address);
     C.ensureVault(address, await provider.getCode(address), artifact.runtimeCodeHash);
     return new E.Contract(address, artifact.abi, provider);
@@ -101,7 +101,7 @@
       if (error.code !== 'TRANSACTION_REPLACED' || error.cancelled || error.reason !== 'repriced') throw error;
       receipt = error.receipt;
     }
-    if (!receipt || receipt.status !== 1) throw Error('The transaction did not succeed. Check it in the explorer.');
+    if (!receipt || receipt.status !== 1) throw new C.AppError('The transaction did not succeed. Check it in the explorer.');
     status('Transaction confirmed on Ethereum Sepolia.', 'success', receipt.hash);
     return receipt;
   }
@@ -109,14 +109,14 @@
     const gas = await context.signer.estimateGas(request);
     const fees = await context.provider.getFeeData();
     const cost = (request.value || 0n) + gas * (fees.maxFeePerGas || fees.gasPrice || 0n);
-    if (await context.provider.getBalance(context.address) < cost) throw Error('Your wallet needs enough Sepolia ETH for the amount and gas fee.');
+    if (await context.provider.getBalance(context.address) < cost) throw new C.AppError('Your wallet needs enough Sepolia ETH for the amount and gas fee.');
   }
   $('store-form')?.addEventListener('submit', event => {
     event.preventDefault();
     run(async () => {
       const beneficiary = C.walletAddress($('wallet').value), amount = C.amountWei($('amount').value);
       const context = await wallet(), contract = await vault(context.provider);
-      if (beneficiary.toLowerCase() === contract.target.toLowerCase()) throw Error('Enter a wallet address, not the Store contract address.');
+      if (beneficiary.toLowerCase() === contract.target.toLowerCase()) throw new C.AppError('Enter a wallet address, not the Store contract address.');
       const request = await contract.store.populateTransaction(beneficiary, {value:amount});
       await afford(context, request);
       if (!await confirm(context, 'Store Sepolia ETH', `From: ${context.address}\nBeneficiary: ${beneficiary}\nAmount: ${E.formatEther(amount)} Sepolia ETH\nContract: ${contract.target}\n\nOnly the beneficiary can withdraw this deposit. Check this address carefully.`)) return;
@@ -162,7 +162,7 @@
     for (const record of records) {
       const row = document.createElement('article'); row.className = 'history-record';
       const title = document.createElement('strong'); title.textContent = `${record.kind === 0n ? 'Stored' : 'Withdrawn'} ${E.formatEther(record.amount)} ETH`;
-      const details = document.createElement('p'); details.textContent = `${new Date(Number(record.timestamp)*1000).toLocaleString()} · ${record.kind === 0n ? 'From' : 'To'} ${record.actor}`;
+      const details = document.createElement('p'); details.textContent = `${new Date(Number(record.timestamp)*1000).toLocaleString('en-US')} · ${record.kind === 0n ? 'From' : 'To'} ${record.actor}`;
       const link = document.createElement('a'); link.href = `${explorer}/block/${record.blockNumber}`; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = `Block ${record.blockNumber}`;
       row.append(title,details,link); $('history-list').append(row);
     }
@@ -175,11 +175,11 @@
   $('withdraw-form')?.addEventListener('submit', event => {
     event.preventDefault();
     run(async () => {
-      if (!historyState) throw Error('Look up your wallet first.');
+      if (!historyState) throw new C.AppError('Look up your wallet first.');
       const amount = C.amountWei($('withdraw-amount').value), owner = historyState.address;
       const context = await wallet(); C.assertSameAccount(context.address,owner);
       const contract = await vault(context.provider);
-      if (amount > await contract.balanceOf(owner)) throw Error('The amount exceeds your stored balance.');
+      if (amount > await contract.balanceOf(owner)) throw new C.AppError('The amount exceeds your stored balance.');
       const request = await contract.withdraw.populateTransaction(amount);
       await afford(context,request);
       if (!await confirm(context,'Withdraw Sepolia ETH',`To your wallet: ${owner}\nAmount: ${E.formatEther(amount)} Sepolia ETH\nContract: ${contract.target}`)) return;
@@ -191,7 +191,7 @@
   });
   $('deploy-button')?.addEventListener('click', () => run(async () => {
     const [artifact,config] = await metadata;
-    if (config.address) throw Error('A Store contract is already configured. No new deployment is needed.');
+    if (config.address) throw new C.AppError('A Store contract is already configured. No new deployment is needed.');
     const context = await wallet(), factory = new E.ContractFactory(artifact.abi,artifact.bytecode,context.signer);
     const request = await factory.getDeployTransaction();
     await afford(context,request);
