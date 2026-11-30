@@ -43,7 +43,7 @@ input:focus { border-color: #17283c; }
 [hidden] { display: none !important; }
 [data-page="welcome"] { background: #f0f2f4; }
 .welcome-card { width: min(100%, 1120px); padding: 62px 58px 52px; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px #22334424; }
-.welcome-card h1 { margin: 0 0 38px; font-size: clamp(32px, 5.3vw, 56px); white-space: nowrap; }
+.welcome-card h1 { margin: 0 0 38px; font-size: clamp(32px, 5.3vw, 56px); white-space: normal; }
 #welcome-form { width: 100%; }
 #welcome-form label { display: block; margin: 0 0 54px; text-align: center; font-size: clamp(24px, 3.8vw, 38px); font-weight: 700; }
 #welcome-form input { height: 88px; border: 1px solid #c3c9cf; border-radius: 5px; background: #fff; font-size: 30px; }
