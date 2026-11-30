@@ -4,6 +4,8 @@ A separate implementation of the course practice site, based on the user's Novem
 
 ## Behavior
 
+- The root URL opens a Welcome page. After the visitor enters a non-empty name and confirms, the browser saves the name for the current tab session and opens Main. The name is not submitted to the server.
+
 - Transfer Money sends native Sepolia ETH directly from the connected wallet to the entered recipient.
 - Store deposits native ETH into `SepoliaStore.store(beneficiary)`. The entered wallet owns that balance; only that wallet can withdraw it. Depositing for another wallet transfers withdrawal rights to that wallet.
 - Transaction shows that wallet's stored balance and on-chain deposit/withdrawal history, newest first, 25 records per page. These are Store records, not every transfer the wallet has ever made.

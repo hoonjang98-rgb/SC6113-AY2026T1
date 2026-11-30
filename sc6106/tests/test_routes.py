@@ -6,12 +6,19 @@ class Routes(unittest.TestCase):
         self.client = create_app({'TESTING': True}).test_client()
 
     def test_pages_and_headers(self):
-        for route in ['/main', '/transferMoney', '/store', '/storeMoney', '/transactions', '/invoice', '/user-log', '/delete-log', '/exit', '/setup']:
+        for route in ['/', '/main', '/transferMoney', '/store', '/storeMoney', '/transactions', '/invoice', '/user-log', '/delete-log', '/exit', '/setup']:
             response = self.client.get(route)
             self.assertEqual(response.status_code, 200, route)
             self.assertIn("script-src 'self'", response.headers['Content-Security-Policy'])
             self.assertEqual(response.headers['Cache-Control'], 'no-store')
         self.assertEqual(self.client.get('/health').json['course'], 'SC6106')
+
+    def test_welcome_is_initial_page_and_does_not_submit_name(self):
+        welcome = self.client.get('/')
+        for phrase in ['Welcome to blockchain application', 'Please enter your name', 'Confirm']:
+            self.assertIn(phrase, welcome.text)
+        self.assertIn('name="username"', welcome.text)
+        self.assertIn('/static/welcome.js', welcome.text)
 
     def test_menu_and_blank_address(self):
         main = self.client.get('/main').text

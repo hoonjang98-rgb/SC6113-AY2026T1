@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='welcome.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<h1>Welcome to blockchain application</h1>
+<form id="welcome-form" novalidate>
+  <label for="username">Please enter your name</label>
+  <input id="username" name="username" type="text" autocomplete="name" maxlength="80" required autofocus>
+  <button type="submit">Confirm</button>
+</form>
+{% endblock %}

@@ -4,7 +4,7 @@
   const currentKey = 'sc6106.current-session.v1';
   const timeout = 30 * 60 * 1000;
   const pages = {
-    main: 'Main', transfer: 'Transfer Money', store: 'Store Money',
+    welcome: 'Welcome', main: 'Main', transfer: 'Transfer Money', store: 'Store Money',
     transactions: 'Transaction', invoice: 'Invoice Tracker', setup: 'Contract setup',
     'user-log': 'User Log', 'delete-log': 'Delete Log', exit: 'Exit',
   };

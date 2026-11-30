@@ -18,7 +18,9 @@ def create_app(test_config=None):
 
     @app.route('/', methods=['GET', 'POST'])
     def index():
-        return redirect(url_for('main'), code=303 if request.method == 'POST' else 302)
+        if request.method == 'POST':
+            return redirect(url_for('main'), code=303)
+        return render_template('welcome.html', page='welcome', title='Welcome')
 
     @app.route('/main', methods=['GET', 'POST'])
     def main():
