@@ -45,6 +45,8 @@ When deployment.json has a null address, Store and Transaction intentionally rep
 
 ## Contract scope
 
+Simple Vote is available at `/simple-vote`. It extends the supplied `vote.sol` with multiple polls, up to eight options per poll, and one vote per wallet per poll. Deploy the compiled contract from `/simple-vote/setup` using a Sepolia wallet. The constructor creates poll #0, `SC6106 Demo Vote`. After verifying the deployment transaction and on-chain runtime hash against `static/contracts/SimpleVote.json`, enter the verified address in `static/vote-deployment.json` and deploy the web app. Recompile with `node tools/compile.cjs SimpleVote` if the Solidity source changes.
+
 Solidity 0.8.39, optimizer 200, Shanghai EVM. Deployment rejects chains other than Sepolia. No administrator, upgrades, emergency withdrawal, or arbitrary target calls. Deposits reject zero/self beneficiary and zero value. Direct ETH transfers revert. Withdrawals use checks-effects-interactions and a reentrancy guard. Failed recipient payments revert balances and history. Forced ETH can exceed accounted balances and is not assigned to any wallet. This is a classroom testnet contract; it has not received an independent audit.
 
 ## Privacy and security checks

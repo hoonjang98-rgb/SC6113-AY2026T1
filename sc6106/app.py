@@ -63,6 +63,14 @@ def create_app(test_config=None):
     def delete_log():
         return render_template('user_log.html', page='delete-log', title='Delete Log', can_delete=True)
 
+    @app.get('/simple-vote')
+    def simple_vote():
+        return render_template('simple_vote.html', page='simple-vote', title='Simple Vote')
+
+    @app.get('/simple-vote/setup')
+    def vote_setup():
+        return render_template('simple_vote.html', page='simple-vote-setup', title='Simple Vote setup', setup=True)
+
     @app.get('/setup')
     def setup():
         return render_template('setup.html', page='setup', title='Contract setup')

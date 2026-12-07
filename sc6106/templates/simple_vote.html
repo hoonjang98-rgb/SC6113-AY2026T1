@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block scripts %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vote.css') }}">
+<script src="{{ url_for('static', filename='vendor/ethers.umd.min.js') }}" defer></script>
+<script src="{{ url_for('static', filename='core.js') }}" defer></script>
+<script src="{{ url_for('static', filename='vote.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if setup %}
+<p class="note">Deploy the Simple Vote contract to Ethereum Sepolia. It includes the Yes/No demo poll. Your wallet will ask you to approve the deployment and the test ETH gas fee.</p>
+<button id="deploy-vote" type="button" disabled>Deploy Simple Vote contract</button>
+<pre id="vote-deployment-result" hidden></pre>
+<a class="button main-button" href="{{ url_for('simple_vote') }}">Simple Vote</a>
+{% else %}
+<p id="vote-loading" role="status">Loading votes…</p>
+<button id="vote-connect" type="button" class="secondary" hidden>Connect Wallet</button>
+<a id="vote-setup-link" href="{{ url_for('vote_setup') }}" hidden>Simple Vote contract setup</a>
+<section id="vote-results" aria-label="Vote results" hidden>
+  <label class="sr-only" for="poll-select">Select a vote</label>
+  <select id="poll-select"></select>
+  <button id="older-polls" type="button" class="secondary" hidden>Load older votes</button>
+  <h2 id="poll-topic"></h2>
+  <ul id="poll-options"></ul>
+  <p id="vote-total" aria-live="polite"></p>
+  <p id="already-voted" class="note" hidden>This wallet has already voted in this poll.</p>
+</section>
+<form id="create-vote" novalidate>
+  <label class="sr-only" for="vote-topic">Vote topic</label>
+  <input id="vote-topic" type="text" placeholder="Enter vote topic" maxlength="160" required>
+  <label class="sr-only" for="vote-options">Options, separated by commas</label>
+  <input id="vote-options" type="text" placeholder="Enter options, separated by commas" maxlength="650" required>
+  <button type="submit">Create Vote</button>
+</form>
+<a class="button main-button" href="{{ url_for('main') }}">Main</a>
+{% endif %}
+{% endblock %}
